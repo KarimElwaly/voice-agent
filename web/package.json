@@ -1,0 +1,39 @@
+{
+  "name": "voice-agent-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "check:ui": "vertoui-check src --max-warnings 0",
+    "check": "vertoui-check src --max-warnings 0 && tsc -b",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/cabin": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/poppins": "^5.1.0",
+    "@vertowave-products/icons": "file:./vendor/vertoui/vertowave-products-icons-0.12.0.tgz",
+    "@vertowave-products/tokens": "file:./vendor/vertoui/vertowave-products-tokens-0.5.0.tgz",
+    "@vertowave-products/ui": "file:./vendor/vertoui/vertowave-products-ui-0.16.0.tgz",
+    "livekit-client": "^2.9.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@vertowave-products/icons": "file:./vendor/vertoui/vertowave-products-icons-0.12.0.tgz",
+      "@vertowave-products/tokens": "file:./vendor/vertoui/vertowave-products-tokens-0.5.0.tgz"
+    }
+  }
+}
+

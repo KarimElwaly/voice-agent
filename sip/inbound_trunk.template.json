@@ -1,0 +1,11 @@
+{
+  "trunk": {
+    "name": "${SIP_TRUNK_NAME}",
+    "numbers": ["${SIP_INBOUND_NUMBERS}"],
+    "allowed_addresses": ["${SIP_ALLOWED_ADDRESSES}"],
+    "auth_username": "${SIP_AUTH_USER}",
+    "auth_password": "${SIP_AUTH_PASSWORD}",
+    "krisp_enabled": false
+  }
+}
+

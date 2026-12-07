@@ -1,0 +1,17 @@
+{
+  "name": "support-agent-inbound-rule",
+  "rule": {
+    "dispatchRuleIndividual": {
+      "roomPrefix": "call-"
+    }
+  },
+  "trunkIds": ["${SIP_TRUNK_ID}"],
+  "roomConfig": {
+    "agents": [
+      {
+        "agentName": "${AGENT_NAME}"
+      }
+    ]
+  }
+}
+

@@ -1,0 +1,53 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: support-livekit-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: support-livekit-server
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    environment:
+      - NODE_IP=${LIVEKIT_NODE_IP:-127.0.0.1}
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # Standby VoIP/SIP bridge: start with `docker compose --profile sip up -d`
+  livekit-sip:
+    image: livekit/sip:latest
+    container_name: support-livekit-sip
+    profiles: ["sip"]
+    restart: unless-stopped
+    volumes:
+      - ./livekit/sip.yaml:/sip/config.yaml:ro
+    ports:
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "10000-10050:10000-10050/udp"
+    depends_on:
+      redis:
+        condition: service_healthy
+      livekit:
+        condition: service_started
+
+volumes:
+  redis_data:
+

@@ -1,0 +1,28 @@
+/* Layout-only app CSS. Colors, spacing, radii, and typography come from VertoUI tokens. */
+body {
+  margin: 0;
+}
+
+.voice-visualizer-frame {
+  width: 100%;
+  border: 1px solid var(--vui-color-border-subtle);
+  border-radius: var(--vui-radius-md);
+  background: var(--vui-color-surface-subtle);
+  overflow: hidden;
+}
+
+.voice-visualizer-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.voice-chat-scroll {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.voice-remote-audio {
+  display: none;
+}
+

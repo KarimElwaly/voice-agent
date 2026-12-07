@@ -1,0 +1,60 @@
+[project]
+name = "support-voice-agent"
+version = "0.1.0"
+description = "Bilingual (Arabic/English/Code-Switching) AI Customer Support Voice Agent on LiveKit + voicegw."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+
+dependencies = [
+    "livekit-agents>=1.5",
+    "livekit-plugins-openai>=1.5",
+    "livekit-plugins-silero>=1.5",
+    "livekit-api>=1.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.12",
+    "aiosqlite>=0.20",
+    "httpx>=0.27",
+    "pyyaml>=6.0",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "rapidfuzz>=3.9",
+    "python-dotenv>=1.0",
+    "numpy>=1.26",
+    "soundfile>=0.12",
+    "librosa>=0.10",
+    "typer>=0.12",
+    "rich>=13.9",
+    "onnxruntime>=1.19",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.7",
+    "jiwer>=3.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent", "backend"]
+
+[tool.ruff]
+line-length = 100
+src = ["agent", "backend", "tests", "services/voicegw/src", "services/voicegw/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008", "UP042"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "services/voicegw/src"]
+asyncio_mode = "auto"
+markers = [
+    "gpu: requires a CUDA device",
+    "models: downloads / runs real model weights",
+]

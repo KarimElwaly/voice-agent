@@ -1,0 +1,34 @@
+id: login_issues
+title_ar: "مشاكل تسجيل الدخول والتطبيق"
+title_en: "App Login & Freeze Issues"
+triggers:
+  - "مش عارف أدخل"
+  - "مش عارف اسجل دخول"
+  - "الـ app مهنج"
+  - "التطبيق مهنج"
+  - "بيعمل freeze"
+  - "مش راضي يعمل login"
+  - "مشكلة في تسجيل الدخول"
+  - "نسيت الباسورد"
+  - "كود التفعيل موصلش"
+  - "login error"
+  - "cannot login"
+  - "app frozen"
+  - "app freeze"
+  - "otp not received"
+  - "password reset"
+steps:
+  - step_number: 1
+    instruction_ar: "اقفل التطبيق تماماً من الخلفية وافتحه تاني، وجرب تسجل دخول."
+    instruction_en: "Fully close the app from the background, reopen it, and try logging in again."
+    success_check: "Did the app open and let you reach the login screen?"
+  - step_number: 2
+    instruction_ar: "تأكد إن الاتصال بالإنترنت شغال، وجرب تبدل بين الواي فاي وبيانات الموبايل."
+    instruction_en: "Check your internet connection and try switching between Wi-Fi and mobile data."
+    success_check: "Did the error clear after switching networks?"
+  - step_number: 3
+    instruction_ar: "اضغط على نسيت كلمة المرور عشان يبعتلك كود تفعيل جديد على رقمك."
+    instruction_en: "Tap 'Forgot Password' to request a fresh verification code."
+    success_check: "Did you receive the verification code?"
+escalation_note: "If all 3 steps fail, log a support ticket with the caller's device type and transfer to Tier-2 technical support."
+

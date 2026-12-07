@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/audiovisualizer.tsx","./src/components/voiceconsolecontext.tsx","./src/pages/callspage.tsx","./src/pages/handoffspage.tsx","./src/pages/knowledgepage.tsx","./src/pages/notfound.tsx","./src/pages/suggestionspage.tsx","./src/pages/voiceconsole.tsx"],"version":"5.9.3"}

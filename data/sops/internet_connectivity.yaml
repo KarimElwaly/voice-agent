@@ -1,0 +1,31 @@
+id: internet_connectivity
+title_ar: "مشاكل الاتصال بالإنترنت والراوتر"
+title_en: "Internet Connectivity & Router Issues"
+triggers:
+  - "النت بطيء"
+  - "النت فاصل"
+  - "مفيش انترنت"
+  - "الراوتر فاصل"
+  - "الواي فاي مش شغال"
+  - "مشكلة في الشبكة"
+  - "slow internet"
+  - "no internet"
+  - "internet disconnected"
+  - "router offline"
+  - "wifi not working"
+  - "connection drop"
+steps:
+  - step_number: 1
+    instruction_ar: "بص على لمبة الإنترنت في الراوتر، وتأكد إنها منورة أخضر أو أبيض ثابت مش بتطفي وتنور أو حمراء."
+    instruction_en: "Check the internet indicator light on your router and confirm whether it is solid green or white rather than blinking or red."
+    success_check: "Is the internet indicator light solid and stable?"
+  - step_number: 2
+    instruction_ar: "افصل فيشة الراوتر من الكهرباء لمدة ثلاثين ثانية، وبعدين وصله تاني واستنى دقيقتين لحد ما يثبت."
+    instruction_en: "Unplug the router power cable for 30 seconds, plug it back in, and wait 2 minutes for it to reconnect."
+    success_check: "Did the connection come back after restarting the router?"
+  - step_number: 3
+    instruction_ar: "اتأكد إن كابل التليفون أو الفايبر واصل كويس في الراوتر، وجرب تفتح صفحة جديدة على جهاز تاني."
+    instruction_en: "Verify the line or fiber cable is firmly seated in the router, and test loading a page on a second device."
+    success_check: "Is the connection working on the second device?"
+escalation_note: "If connectivity remains down after all 3 steps, escalate to network line support for an outage/port reset check."
+

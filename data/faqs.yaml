@@ -1,0 +1,67 @@
+faqs:
+  - id: working_hours
+    keywords:
+      - "ساعات العمل"
+      - "مواعيد العمل"
+      - "شغالين امتى"
+      - "مواعيد الخدمة"
+      - "working hours"
+      - "support hours"
+      - "open"
+    question_ar: "ما هي ساعات عمل خدمة العملاء؟"
+    question_en: "What are customer support working hours?"
+    answer_ar: "فريق الدعم الفني الآلي متاح أربعة وعشرين ساعة، وموظفو خدمة العملاء متاحون يومياً من الساعة تسعة صباحاً حتى الساعة حداشر مساءً بتوقيت القاهرة."
+    answer_en: "Automated support is available 24/7, and live customer care specialists are available daily from 9 AM to 11 PM Cairo time."
+
+  - id: payment_methods
+    keywords:
+      - "طرق الدفع"
+      - "انستا باي"
+      - "instapay"
+      - "فيزا"
+      - "فودافون كاش"
+      - "payment methods"
+      - "how to pay"
+    question_ar: "ما هي طرق الدفع المتاحة؟"
+    question_en: "What payment methods are supported?"
+    answer_ar: "تقدر تدفع ببطاقات فيزا وماستركارد وميزة، أو عن طريق المحافظ الإلكترونية، وقريباً بنوسع دعم التحويلات الفورية عبر إنستا باي."
+    answer_en: "You can pay using Visa, Mastercard, Meeza cards, or mobile wallets, and instant transfers via InstaPay."
+
+  - id: refund_timeline
+    keywords:
+      - "استرجاع"
+      - "استرداد"
+      - "الفلوس ترجع"
+      - "refund"
+      - "money back"
+    question_ar: "كم يستغرق استرداد المبالغ المدفوعة بالخطأ؟"
+    question_en: "How long do refunds take?"
+    answer_ar: "المبالغ المعلقة أو المكررة بترجع تلقائياً خلال تلاتة إلى خمسة أيام عمل حسب البنك المصدر للبطاقة."
+    answer_en: "Pending or duplicate charges are refunded automatically within 3 to 5 business days depending on your issuing bank."
+
+  - id: branches_and_channels
+    keywords:
+      - "فروع"
+      - "عنوان"
+      - "تواصل"
+      - "رقم الخدمة"
+      - "branches"
+      - "contact"
+      - "address"
+    question_ar: "إزاي أتواصل معاكم أو أعرف أماكن الفروع؟"
+    question_en: "How can I contact support or find branch locations?"
+    answer_ar: "تقدر تتواصل معانا هنا بالصوت أو من خلال الشات داخل التطبيق، وفروعنا الرئيسية موجودة في القاهرة الجديدة والمهندسين والإسكندرية."
+    answer_en: "You can reach us right here by voice or through in-app chat, and our main branches are in New Cairo, Mohandessin, and Alexandria."
+
+  - id: sla_escalation
+    keywords:
+      - "تحويل لموظف"
+      - "الدعم المتقدم"
+      - "sla"
+      - "response time"
+      - "ticket time"
+    question_ar: "الرد على تذاكر الدعم بياخد وقت قد إيه؟"
+    question_en: "How long does it take to resolve an escalated ticket?"
+    answer_ar: "تذاكر الدعم الفني المتقدم بيتم الرد عليها خلال ساعتين عمل بحد أقصى، وبنوصلك فوراً بموظف لو محتاج متابعة مباشرة."
+    answer_en: "Escalated Tier-2 tickets receive a response within 2 business hours, and we can connect you directly with a specialist when needed."
+

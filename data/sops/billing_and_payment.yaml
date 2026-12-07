@@ -1,0 +1,32 @@
+id: billing_and_payment
+title_ar: "مشاكل الفواتير والدفع الإلكتروني"
+title_en: "Billing, Failed Payment & Invoice Issues"
+triggers:
+  - "الدفع اترفض"
+  - "الفلوس اتخصمت مرتين"
+  - "اتخصم مرتين"
+  - "مشكلة في الدفع"
+  - "مشكلة في الفاتورة"
+  - "الدفع فشل"
+  - "الرصيد مسمعش"
+  - "payment failed"
+  - "double charge"
+  - "charged twice"
+  - "billing issue"
+  - "invoice inquiry"
+  - "card declined"
+steps:
+  - step_number: 1
+    instruction_ar: "افتح سجل المعاملات في التطبيق واتأكد إن حالة العملية ظاهرة مكتملة مش قيد الانتظار."
+    instruction_en: "Open your transaction history in the app and check whether the payment shows as completed or pending."
+    success_check: "Does the transaction appear as completed in your history?"
+  - step_number: 2
+    instruction_ar: "لو العملية فشلت، اتأكد من تفعيل الشراء أونلاين على الكارت أو جرب الدفع عن طريق إنستا باي."
+    instruction_en: "If the payment failed, verify online transactions are enabled on your card or try paying via InstaPay."
+    success_check: "Did the payment succeed after checking card permissions or trying an alternative method?"
+  - step_number: 3
+    instruction_ar: "استنى خمسة عشر دقيقة واعمل تحديث لصفحة الفواتير؛ لو الخصم المزدوج لسه ظاهر هنرفع طلب استرداد فوري."
+    instruction_en: "Wait 15 minutes and refresh the billing page; if a duplicate charge still appears, we will escalate for an immediate refund check."
+    success_check: "Did the balance update or duplicate pending hold clear?"
+escalation_note: "If payment failed repeatedly or a duplicate charge remains after 15 minutes, transfer to billing specialists with transaction reference."
+
