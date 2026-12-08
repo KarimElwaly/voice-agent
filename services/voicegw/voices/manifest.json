@@ -29,6 +29,12 @@
       "description": "male, young adult",
       "tags": ["supertonic", "ar", "male"]
     },
+    { "id": "st_f3", "label": "Supertonic female 3", "language": "ar", "description": "female, young adult", "tags": ["supertonic", "ar", "female"] },
+    { "id": "st_f4", "label": "Supertonic female 4", "language": "ar", "description": "female, young adult", "tags": ["supertonic", "ar", "female"] },
+    { "id": "st_f5", "label": "Supertonic female 5", "language": "ar", "description": "female, young adult", "tags": ["supertonic", "ar", "female"] },
+    { "id": "st_m3", "label": "Supertonic male 3", "language": "ar", "description": "male, young adult", "tags": ["supertonic", "ar", "male"] },
+    { "id": "st_m4", "label": "Supertonic male 4", "language": "ar", "description": "male, young adult", "tags": ["supertonic", "ar", "male"] },
+    { "id": "st_m5", "label": "Supertonic male 5", "language": "ar", "description": "male, young adult", "tags": ["supertonic", "ar", "male"] },
     {
       "id": "arzcs_female",
       "label": "Tiny Voca Egyptian female",
