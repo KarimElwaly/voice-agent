@@ -29,6 +29,18 @@ def _cohere_cpu(_res: ProfileResolution) -> Any:
     return cohere_asr.build_cpu()
 
 
+def _cohere2(res: ProfileResolution) -> Any:
+    from . import cohere_asr2
+
+    return cohere_asr2.build_gpu(res.device)
+
+
+def _cohere2_nano(res: ProfileResolution) -> Any:
+    from . import cohere_asr2
+
+    return cohere_asr2.build_nano_gpu(res.device)
+
+
 def _whisper(res: ProfileResolution) -> Any:
     from . import faster_whisper_asr
 
@@ -92,6 +104,8 @@ STT_ENGINES: dict[str, Callable[[ProfileResolution], Any]] = {
     "cohere-asr": _cohere_gpu,
     "cohere-asr-cpu": _cohere_cpu,
     "cohere-asr-cpu-int8": _cohere_cpu_int8,
+    "cohere-asr-2": _cohere2,
+    "cohere-asr-2-nano": _cohere2_nano,
     "faster-whisper": _whisper,
 }
 
