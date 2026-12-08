@@ -1,4 +1,17 @@
 services:
+  tiny-voca:
+    profiles: ["tiny-voca"]
+    build:
+      context: ./services/tiny-voca
+    ports:
+      - "127.0.0.1:8002:8002"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
   redis:
     image: redis:7-alpine
     container_name: support-livekit-redis
@@ -50,4 +63,3 @@ services:
 
 volumes:
   redis_data:
-

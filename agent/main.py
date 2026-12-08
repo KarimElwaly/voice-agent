@@ -133,7 +133,7 @@ async def entrypoint(ctx: JobContext) -> None:
         llm=llm,
         tts=tts,
         allow_interruptions=True,
-        min_endpointing_delay=1.2,
+        min_endpointing_delay=0.8,
         max_endpointing_delay=4.5,
     )
 

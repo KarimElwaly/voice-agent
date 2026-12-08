@@ -60,7 +60,7 @@ def test_builders_wire_voicegw_and_lm_studio():
         voicegw_base_url="http://127.0.0.1:8000/v1",
         voicegw_default_language="auto",
         llm_base_url="http://127.0.0.1:1234/v1",
-        llm_model="qwen/qwen3-4b-2507",
+        llm_model="qwen/qwen3-1.7b",
         llm_reasoning_effort="none",
     )
     tts = build_tts(settings)

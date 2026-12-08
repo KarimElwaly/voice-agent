@@ -31,7 +31,7 @@ flowchart LR
 
     subgraph Inference["Local AI Inference"]
         VoiceGW["services/voicegw (:8000)\nVAD · cohere-asr/faster-whisper · omnivoice/piper"]
-        LLM["Pluggable LLM (:1234/v1)\nLM Studio qwen/qwen3-4b-2507"]
+        LLM["Pluggable LLM (:1234/v1)\nLM Studio qwen/qwen3-1.7b"]
     end
 
     Browser <-- "WebRTC Audio + DataChannel (support.state)" --> LiveKit
@@ -57,7 +57,7 @@ flowchart LR
 | **LiveKit Server** | [`docker-compose.yml`](docker-compose.yml) | `127.0.0.1:7880`, `7881`, `7882/udp` | WebRTC SFU, ICE/UDP media routing, agent dispatch |
 | **LiveKit SIP** *(standby)* | `docker compose --profile sip up -d` | `5060/udp+tcp`, `10000-10050/udp` | Optional SIP/RTP PBX bridge (`sip/SIP_INTEGRATION_GUIDE.md`) |
 | **voicegw Gateway** | [`services/voicegw/src/voicegw/cli.py`](services/voicegw/src/voicegw/cli.py) | `127.0.0.1:8000` | Warm STT/TTS/VAD singleton + OpenAI-compatible audio HTTP API |
-| **LM Studio (LLM)** | External OpenAI-compat server | `127.0.0.1:1234/v1` | Tool-calling dialogue brain (`qwen/qwen3-4b-2507`) |
+| **LM Studio (LLM)** | External OpenAI-compat server | `127.0.0.1:1234/v1` | Tool-calling dialogue brain (`qwen/qwen3-1.7b`) |
 | **FastAPI Backend** | [`backend/app.py`](backend/app.py) | `127.0.0.1:8080` | LiveKit JWT issuance, REST admin API, WS event bus, VertoUI static host |
 | **LiveKit Agent Worker** | [`agent/main.py`](agent/main.py) | Connects outbound to `:7880` (`HTTP :8081`) | Real-time voice session orchestration, SOP/FAQ/handoff tools |
 | **Vite Dev Server** *(dev only)* | [`web/vite.config.ts`](web/vite.config.ts) | `localhost:5173` | React HMR + proxy (`/api`, `/ws`) to `:8080` |

@@ -263,6 +263,13 @@ def test_unknown_voice_returns_404(client):
     assert resp.status_code == 404
 
 
+def test_unsupported_voice_rejected_before_streaming(client, core):
+    core.tts.supports = lambda voice: False
+    resp = client.post("/v1/audio/speech", json={"input": "x", "voice": "default"})
+    assert resp.status_code == 400
+    assert "No loaded TTS engine" in resp.json()["detail"]
+
+
 def test_bad_response_format_rejected(client):
     resp = client.post("/v1/audio/speech", json={"input": "x", "response_format": "ogg"})
     assert resp.status_code == 400
@@ -490,5 +497,3 @@ def test_validation_error_returns_openai_envelope(client):
     err = resp.json()["error"]
     assert err["type"] == "invalid_request_error"
     assert "input" in err["message"]
-
-

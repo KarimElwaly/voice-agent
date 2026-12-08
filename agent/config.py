@@ -27,7 +27,7 @@ class AppSettings(BaseSettings):
     # Pluggable LLM (LM Studio / Ollama / OpenAI / Gemini OpenAI-compat)
     llm_base_url: str = "http://127.0.0.1:1234/v1"
     llm_api_key: str = "lm-studio"
-    llm_model: str = "qwen/qwen3-4b-2507"
+    llm_model: str = "qwen/qwen3-1.7b"
     llm_reasoning_effort: str = "none"
     llm_temperature: float = 0.2
 

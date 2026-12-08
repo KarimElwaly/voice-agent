@@ -316,9 +316,12 @@ async def speech(req: SpeechRequest, core: VoiceCore = Depends(core_dep)):
     if core.tts_error is not None:
         raise core.tts_error
     try:
-        core.resolve_voice(req.voice)
+        voice = core.resolve_voice(req.voice)
+        core._engine_for(voice)
     except KeyError as exc:
         raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
     if not req.stream:
         try:

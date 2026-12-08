@@ -2,13 +2,13 @@
 
 **Repository:** `d:\projects\Voice Agent`  
 **Voice Engine Reference (read-only):** `D:\projects\stttts` (`voicegw` — untouched)  
-**LLM Endpoint:** LM Studio `http://127.0.0.1:1234/v1` (`qwen/qwen3-4b-2507`, `reasoning_effort=none`)  
-**Current GPU Runtime (RTX 4050 Laptop · 6141 MiB VRAM):** `.env` configured for `VOICEGW_PROFILE=gpu` (`cohere-asr` `nf4/bfloat16` ~`1413 MiB` + `omnivoice` `float16` ~`1937 MiB` in `shared` residency, `VOICEGW_MIN_VRAM_MIB=3000`) alongside `qwen/qwen3-4b-2507` (`--gpu 0.2`, `-c 4096`) in LM Studio. `.env.example` preserves the CPU fallback preset (`faster-whisper` + `piper`).
+**LLM Endpoint:** LM Studio `http://127.0.0.1:1234/v1` (`qwen/qwen3-1.7b`, `reasoning_effort=none`)  
+**Current GPU Runtime (RTX 4050 Laptop · 6141 MiB VRAM):** `.env` configured for `VOICEGW_PROFILE=gpu` (`cohere-asr` `nf4/bfloat16` ~`1413 MiB` + `omnivoice` `float16` ~`1937 MiB` in `shared` residency, `VOICEGW_MIN_VRAM_MIB=3000`) alongside `qwen/qwen3-1.7b` (`--gpu 0.2`, `-c 4096`) in LM Studio. `.env.example` preserves the CPU fallback preset (`faster-whisper` + `piper`).
 
 ---
 
 ## Phase 0 — Workspace Bootstrap & Environment
-- [x] Inspect `D:\projects\stttts`, GPU VRAM limits, local caches, Docker Desktop, and LM Studio (`qwen/qwen3-4b-2507`)
+- [x] Inspect `D:\projects\stttts`, GPU VRAM limits, local caches, Docker Desktop, and LM Studio (`qwen/qwen3-1.7b`)
 - [x] Create `PROGRESS.md`, root `pyproject.toml`, `.env.example`, `.env`, and `.gitignore` (`HF_HUB_DISABLE_XET=1`)
 - [x] Create Python 3.11 `.venv` via `uv` and install root + `services/voicegw` dependencies, later upgraded with CUDA PyTorch (`cu124`) for GPU `cohere-asr` + `omnivoice`
 
@@ -43,7 +43,7 @@
 ## Phase 5 — GPU Egyptian Arabic Speech (`cohere-asr` + `omnivoice`) & Microphone Diagnostics
 - [x] Enable Windows GPU `omnivoice` (`k2-fsa/OmniVoice`, `use_kernels=False`) and align `voices/manifest.json` (`TEST`) & `voices/voices.py` (`default`) to `ar-eg`
 - [x] Copy gated `HF_TOKEN` into `.env`, junction `CohereLabs/cohere-transcribe-arabic-07-2026` HF cache to `D:\hf_cache` (`4.13 GB` `model.safetensors`, `18/18` files verified), add `use_kernels=False` in `cohere_asr.py`, and set `VOICEGW_MIN_VRAM_MIB=3000`
-- [x] Tune LM Studio (`qwen/qwen3-4b-2507` at `--gpu 0.2 -c 4096`) + `voicegw` GPU (`cohere-asr` `nf4` + `omnivoice` `float16` in `shared` residency) fitting inside 6141 MiB RTX 4050 VRAM
+- [x] Tune LM Studio (`qwen/qwen3-1.7b` at `--gpu 0.2 -c 4096`) + `voicegw` GPU (`cohere-asr` `nf4` + `omnivoice` `float16` in `shared` residency) fitting inside 6141 MiB RTX 4050 VRAM
 - [x] Add Web UI microphone input `<Select>` (`localStorage` persistence + fallback), active device indicator, `Stereo Mix` warning, `3.5s` silence alert, and `AudioContext.resume()` fix
 - [x] Raise LiveKit `AgentSession` endpointing window (`min_endpointing_delay=1.2`, `max_endpointing_delay=4.5`) in `agent/main.py` for clean `cohere-asr` turn boundaries
 - [x] Verify end-to-end live WebRTC call (`CALL-34410DE9`) with Egyptian Arabic transcription (`0.41 s` post-speech), `classify_intent`, `find_troubleshooting_sop` (`internet_connectivity` Step 1), and OmniVoice audio delivery

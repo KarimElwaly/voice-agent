@@ -2,6 +2,20 @@
   "$comment": "Two kinds of voice. (1) Cloning: ref_audio (3-15s of clean speech, path relative to this file) + ref_text (its exact transcript). (2) Voice design: `description` must be a comma-separated list from OmniVoice's fixed vocabulary - run `python scripts/omnivoice_vocab.py` to print it. Free-form prose is rejected.",
   "voices": [
     {
+      "id": "arzcs_female",
+      "label": "Tiny Voca Egyptian female",
+      "language": "ar-eg",
+      "description": "female, young adult",
+      "tags": ["tiny-voca", "ar-eg", "female"]
+    },
+    {
+      "id": "arzcs_male",
+      "label": "Tiny Voca Egyptian male",
+      "language": "ar-eg",
+      "description": "male, young adult",
+      "tags": ["tiny-voca", "ar-eg", "male"]
+    },
+    {
       "id": "female_msa",
       "label": "Female, young adult, Arabic",
       "language": "ar",

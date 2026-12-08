@@ -57,7 +57,7 @@ try {
     $null = Invoke-RestMethod -Uri "$LlmBase/models" -TimeoutSec 3
     Write-Host "      LM Studio / LLM API reachable." -ForegroundColor Green
 } catch {
-    Write-Warning "LLM API at $LlmBase is not reachable yet. Start LM Studio Server on :1234 with model qwen/qwen3-4b-2507."
+    Write-Warning "LLM API at $LlmBase is not reachable yet. Start LM Studio Server on :1234 with model qwen/qwen3-1.7b."
 }
 
 Write-Host "[3/5] Starting voicegw on 127.0.0.1:$VoicegwPort..." -ForegroundColor Cyan

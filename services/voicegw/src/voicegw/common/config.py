@@ -126,6 +126,9 @@ class Settings(BaseSettings):
     #: Override the faster-whisper size for both profiles (e.g. "medium").
     whisper_model: str | None = None
 
+    #: Optional local Linux sidecar for the Egyptian Tiny Voca engine.
+    tiny_voca_url: str = "http://127.0.0.1:8002"
+
     hf_token: str | None = Field(default=None, validation_alias="HF_TOKEN")
 
     #: Commercial-safe external TTS adapter settings (replaces CC-BY-NC OmniVoice in prod).

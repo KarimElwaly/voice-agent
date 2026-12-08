@@ -168,7 +168,10 @@ class VoiceCore:
         to declare a footprint, which makes residency fall back to a threshold
         rather than act on a number it half-knows.
         """
-        engines = [e for e in (self.stt, self.tts) if e is not None]
+        engines = [
+            e for e in (self.stt, self.tts)
+            if e is not None and e.info.allocator != "none"
+        ]
         if any(e.info.vram_mib == 0 for e in engines):
             return 0
         return sum(e.info.vram_mib for e in engines)
@@ -282,7 +285,7 @@ class VoiceCore:
     ) -> AsyncIterator[AudioChunk]:
         if self.tts_error is not None:
             raise self.tts_error
-        if self.lexicon is not None:
+        if self.lexicon is not None and self.tts.info.engine_id != "tiny-voca":
             text = self.lexicon.apply(text)
         voice = self.resolve_voice(voice_id)
         engine = self._engine_for(voice)

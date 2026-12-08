@@ -82,7 +82,7 @@ Implemented in [`services/voicegw/src/voicegw/common/config.py`](services/voiceg
 2. `VOICEGW_PROFILE=gpu`: Calls `_cuda_probe(settings.min_vram_mib)`. Raises `RuntimeError` if PyTorch CUDA is missing or `free_mib < min_vram_mib`.
 3. `VOICEGW_PROFILE=auto`: Uses GPU if `_cuda_probe` succeeds; otherwise pins `CUDA_VISIBLE_DEVICES=""` and falls back cleanly to CPU.
 
-> **RTX 4050 Dual-Workload Calibration:** With `qwen/qwen3-4b-2507` partially loaded in LM Studio (`--gpu 0.2 -c 4096`), free VRAM reported by CUDA at `voicegw` startup is below the default `4500 MiB` threshold (`~4012–5080 MiB` depending on state). Setting `VOICEGW_MIN_VRAM_MIB=3000` in `.env` allows GPU boot while still leaving space for quantized ASR + FP16 TTS.
+> **RTX 4050 Dual-Workload Calibration:** With `qwen/qwen3-1.7b` partially loaded in LM Studio (`--gpu 0.2 -c 4096`), free VRAM reported by CUDA at `voicegw` startup is below the default `4500 MiB` threshold (`~4012–5080 MiB` depending on state). Setting `VOICEGW_MIN_VRAM_MIB=3000` in `.env` allows GPU boot while still leaving space for quantized ASR + FP16 TTS.
 
 ### 3.2 Quantization Selection (`Quantization`)
 On `NVIDIA GeForce RTX 4050 Laptop GPU` (measured in `config.py` docstring on a 2.7 s Arabic utterance):

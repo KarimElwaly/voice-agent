@@ -1,6 +1,6 @@
 # Bilingual AI Customer Support Voice Agent (`LiveKit` + `voicegw`, VoIP-Ready)
 
-End-to-end **Bilingual (Arabic Egyptian/MSA + English + Code-Switching)** real-time voice customer support agent built with **LiveKit Server**, **LiveKit Agents (Python)**, **LiveKit SIP (standby)**, a local **`services/voicegw`** speech gateway (`cohere-asr` / `faster-whisper` + `omnivoice` / `piper`), **LM Studio (`qwen/qwen3-4b-2507`)**, and a **FastAPI + SQLite (WAL)** backend serving a **VertoUI (React + TypeScript + Vite)** WebRTC console & inspector.
+End-to-end **Bilingual (Arabic Egyptian/MSA + English + Code-Switching)** real-time voice customer support agent built with **LiveKit Server**, **LiveKit Agents (Python)**, **LiveKit SIP (standby)**, a local **`services/voicegw`** speech gateway (`cohere-asr` / `faster-whisper` + `omnivoice` / `piper`), **LM Studio (`qwen/qwen3-1.7b`)**, and a **FastAPI + SQLite (WAL)** backend serving a **VertoUI (React + TypeScript + Vite)** WebRTC console & inspector.
 
 - System architecture details: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Core algorithms & state machines: [`ALGORITHM.md`](ALGORITHM.md)
@@ -13,7 +13,7 @@ End-to-end **Bilingual (Arabic Egyptian/MSA + English + Code-Switching)** real-t
 
 - **`services/voicegw/` (`127.0.0.1:8000`)**: Self-contained OpenAI-compatible speech gateway providing `/v1/audio/transcriptions` (mandatory Silero VAD gating + `cohere-asr` or `faster-whisper`), `/v1/audio/speech` (streaming 24 kHz PCM / WAV / Opus / MP3 / FLAC / AAC with `urgent=True` first-chunk acceleration + pronunciation lexicon `services/voicegw/voices/lexicon.json`), `/v1/voices`, and `/healthz`.
 - **LiveKit Server + Redis (`docker-compose.yml`)**: Local WebRTC media router (`ws://127.0.0.1:7880`) backed by Redis (`127.0.0.1:6379`), plus an optional `livekit-sip` container under `--profile sip` for PBX/VoIP trunks.
-- **Pluggable LLM (`http://127.0.0.1:1234/v1`)**: Defaults to `qwen/qwen3-4b-2507` in LM Studio with `LLM_REASONING_EFFORT=none` for low-latency structured tool calling. Works with any OpenAI-compatible API via `.env`.
+- **Pluggable LLM (`http://127.0.0.1:1234/v1`)**: Defaults to `qwen/qwen3-1.7b` in LM Studio with `LLM_REASONING_EFFORT=none` for low-latency structured tool calling. Works with any OpenAI-compatible API via `.env`.
 - **Support Agent Worker (`agent/main.py`)**: LiveKit Agents worker (`support-agent`) orchestrating Silero VAD (`0.25 s` min speech, `0.60 s` min silence), barge-in (`allow_interruptions=True`), STT-tolerant turn endpointing (`min_endpointing_delay=1.2`, `max_endpointing_delay=4.5`), intent classification, strict one-step-at-a-time SOP guidance, suggestion logging, FAQ retrieval, and dual-mode human handoff (`sip_refer` for VoIP calls or `simulated` handoff + full summary for WebRTC callers).
 - **FastAPI Backend & VertoUI Web App (`127.0.0.1:8080`)**: Issues scoped LiveKit room JWTs (`POST /api/token`), persists calls/events/tickets/suggestions/handoffs in `data/support.db`, broadcasts real-time updates over WebSocket (`/ws/events`) alongside the LiveKit Data Channel (`support.state`), and serves the 5-page React SPA from `web/dist/` (`Voice console`, `Call history`, `Suggestions`, `Handoffs & tickets`, `SOPs & FAQs`).
 
@@ -24,7 +24,7 @@ End-to-end **Bilingual (Arabic Egyptian/MSA + English + Code-Switching)** real-t
 Because an RTX 4050 Laptop GPU has **6 GiB VRAM**, you can run either of two tested layouts:
 
 1. **GPU Speech + Split-LLM Preset (Current `.env` Setup):**
-   - **LM Studio (`qwen/qwen3-4b-2507`)**: Load with partial GPU offload (e.g., `--gpu 0.2`, `-c 4096`) or CPU/cloud LLM so ~3.9–5.0 GiB VRAM remains available.
+   - **LM Studio (`qwen/qwen3-1.7b`)**: Load with partial GPU offload (e.g., `--gpu 0.2`, `-c 4096`) or CPU/cloud LLM so ~3.9–5.0 GiB VRAM remains available.
    - **`voicegw` (`VOICEGW_PROFILE=gpu`)**:
      - `VOICEGW_ASR_ENGINE=cohere-asr` (`CohereLabs/cohere-transcribe-arabic-07-2026`, `nf4/bfloat16`, ~`1413 MiB` VRAM, gated model requiring `HF_TOKEN`).
      - `VOICEGW_TTS_ENGINE=omnivoice` (`k2-fsa/OmniVoice`, `float16`, ~`1937 MiB` VRAM, `ar-eg` default/cloned voices).
@@ -54,7 +54,7 @@ pnpm --dir web build
 If using `cohere-asr` (`CohereLabs/cohere-transcribe-arabic-07-2026`), set `HF_TOKEN` in `.env` and set `VOICEGW_PROFILE=gpu`, `VOICEGW_ASR_ENGINE=cohere-asr`, `VOICEGW_TTS_ENGINE=omnivoice`, `VOICEGW_MIN_VRAM_MIB=3000`.
 
 ### 2. Start LM Studio
-1. Open **LM Studio**, load **`qwen/qwen3-4b-2507`** (e.g., `--gpu 0.2 -c 4096` when running GPU `voicegw` concurrently on 6 GB VRAM), and start the local OpenAI-compatible server on **`http://127.0.0.1:1234`**.
+1. Open **LM Studio**, load **`qwen/qwen3-1.7b`** (e.g., `--gpu 0.2 -c 4096` when running GPU `voicegw` concurrently on 6 GB VRAM), and start the local OpenAI-compatible server on **`http://127.0.0.1:1234`**.
 
 ### 3. Launch the Full Stack
 **Windows (PowerShell):**
@@ -91,6 +91,44 @@ pnpm --dir web build
 # Python lint
 .\.venv\Scripts\ruff.exe check agent backend tests
 ```
+
+---
+
+## Optional: Test Tiny Voca Egyptian TTS
+
+Tiny Voca runs in an optional CPU-only Linux container because its Egyptian
+phonemizer needs a custom eSpeak build. The first build downloads the pinned
+upstream model and CPU PyTorch and can take several minutes. Docker Desktop
+must be running. From the project root:
+
+```powershell
+docker compose --profile tiny-voca up -d --build tiny-voca
+docker compose ps tiny-voca
+```
+
+Wait until `tiny-voca` is healthy. In your local `.env`, set:
+
+```dotenv
+VOICEGW_TTS_ENGINE=tiny-voca
+VOICEGW_TTS_VOICE=arzcs_female
+VOICEGW_TINY_VOCA_URL=http://127.0.0.1:8002
+```
+
+Use `arzcs_male` for the other voice. `default` maps to the female voice; the
+OmniVoice design and clone voices cannot be used with Tiny Voca. Restart the
+gateway and agent (or restart `scripts/start_all.ps1`), then start a call.
+Check `http://127.0.0.1:8000/healthz`: the TTS engine should be `tiny-voca`.
+The gateway sends original text to Tiny Voca, bypassing its OmniVoice lexicon,
+to preserve English words and the Egyptian article `الـ`.
+
+To switch back, set `VOICEGW_TTS_ENGINE=omnivoice` and
+`VOICEGW_TTS_VOICE=default`, then restart the gateway and agent. Stop only the
+optional sidecar with `docker compose --profile tiny-voca stop tiny-voca`.
+Tiny Voca has two fixed voices, no cloning, and its model card cautions about
+long English-only text. Its model/code are Apache-2.0, but its required
+eSpeak fork is GPL-3.0; review both licenses before distribution.
+The sidecar returns each synthesis request as a complete PCM buffer, so its
+time to first audio is not the same as true streaming synthesis.
 
 ---
 

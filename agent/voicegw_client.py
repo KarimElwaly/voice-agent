@@ -80,11 +80,11 @@ def _local_openai_client(
 
 
 def build_vad() -> silero.VAD:
-    """Silero VAD tuned to match voicegw's 600 ms end-of-utterance silence window."""
+    """Silero VAD tuned to keep a sentence in one segment and avoid clipped word onsets."""
     return silero.VAD.load(
-        min_speech_duration=0.25,
-        min_silence_duration=0.60,
-        prefix_padding_duration=0.20,
+        min_speech_duration=0.20,
+        min_silence_duration=0.90,
+        prefix_padding_duration=0.50,
     )
 
 
