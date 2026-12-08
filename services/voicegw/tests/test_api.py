@@ -192,6 +192,12 @@ def test_voices_endpoint_lists_builtin(client):
     assert "default" in ids
 
 
+def test_tts_engine_listing_and_unknown_switch(client):
+    data = client.get("/v1/tts/engines").json()
+    assert data["active"] and "supertonic" in data["available"]
+    assert client.post("/v1/tts/engine", json={"engine": "nope"}).status_code == 400
+
+
 def test_voices_report_playable_and_picker_page(client):
     voices = client.get("/v1/voices").json()["data"]
     assert all(isinstance(v["playable"], bool) for v in voices)

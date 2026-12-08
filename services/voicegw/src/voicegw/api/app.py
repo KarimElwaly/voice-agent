@@ -185,6 +185,28 @@ async def list_voices(core: VoiceCore = Depends(core_dep)) -> dict:
     }
 
 
+class TtsEngineRequest(BaseModel):
+    engine: str
+
+
+@app.get("/v1/tts/engines")
+async def list_tts_engines(core: VoiceCore = Depends(core_dep)) -> dict:
+    from ..engines.registry import TTS_ENGINES
+
+    return {"active": core.tts.info.engine_id, "available": sorted(TTS_ENGINES)}
+
+
+@app.post("/v1/tts/engine")
+async def switch_tts_engine(req: TtsEngineRequest, core: VoiceCore = Depends(core_dep)) -> dict:
+    try:
+        await core.switch_tts(req.engine)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"{req.engine} failed to load: {exc}") from exc
+    return {"active": core.tts.info.engine_id}
+
+
 @app.get("/voices", response_class=HTMLResponse, include_in_schema=False)
 async def voice_picker() -> str:
     return voice_picker_page.PAGE

@@ -12,6 +12,7 @@ button{padding:6px 14px;cursor:pointer}
 </style></head><body>
 <h2>Voices <small id="engine"></small></h2>
 <textarea id="text" rows="3" dir="auto">مرحبا، أنا مساعد الدعم. كيف أقدر أساعدك النهاردة؟ I can also help in English.</textarea>
+Engine: <select id="engines"></select> <button id="switch">Switch engine</button>
 <div class="status" id="status"></div>
 <button id="all">Play all in order</button>
 <table><thead><tr><th>Voice</th><th>Label</th><th>Lang</th><th>Type</th><th></th></tr></thead>
@@ -32,9 +33,18 @@ async function speak(id){
   await player.play();
   return new Promise(res=>player.onended=()=>res(true));
 }
+const sel=document.getElementById('engines');
+document.getElementById('switch').onclick=async()=>{
+  status.textContent='Switching to '+sel.value+' (first load can take minutes)...';
+  const r=await fetch('/v1/tts/engine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:sel.value})});
+  status.textContent=r.ok?'Active engine: '+sel.value:'Switch failed: '+(await r.text());
+  load();
+};
 async function load(){
-  const [v,h]=await Promise.all([fetch('/v1/voices').then(r=>r.json()),fetch('/healthz').then(r=>r.json())]);
-  document.getElementById('engine').textContent='(TTS: '+(h.tts_engine?h.tts_engine.engine_id:'?')+')';
+  rows.innerHTML='';
+  const [v,e]=await Promise.all([fetch('/v1/voices').then(r=>r.json()),fetch('/v1/tts/engines').then(r=>r.json())]);
+  sel.innerHTML=e.available.map(x=>'<option'+(x===e.active?' selected':'')+'>'+x+'</option>').join('');
+  document.getElementById('engine').textContent='(active TTS: '+e.active+')';
   voices=v.data;
   for(const x of voices){
     const tr=document.createElement('tr');

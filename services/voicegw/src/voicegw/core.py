@@ -153,6 +153,39 @@ class VoiceCore:
             log.error("TTS unavailable: %s", self.tts_error)
         log.info("Warmup finished in %.1fs", time.perf_counter() - t0)
 
+    async def switch_tts(self, engine_id: str) -> None:
+        """Replace the active TTS engine at runtime.
+
+        The old engine is unloaded first so two large models never share VRAM.
+        If the new engine fails to load, ``tts_error`` is set and the caller
+        can switch again.
+        """
+        if engine_id not in registry.TTS_ENGINES:
+            raise ValueError(
+                f"Unknown TTS engine {engine_id!r}. Available: "
+                f"{', '.join(sorted(registry.TTS_ENGINES))}"
+            )
+        async with self._tts_lock:
+            await asyncio.to_thread(self._switch_tts_blocking, engine_id)
+
+    def _switch_tts_blocking(self, engine_id: str) -> None:
+        self.tts.unload()
+        self._tts_alternates = []
+        self.tts_error = None
+        self._gpu_occupant = None
+        try:
+            new = registry.TTS_ENGINES[engine_id](self.resolution)
+            self.tts = new
+            new.load()
+            self._claim_gpu(new)
+            for _ in new.synthesize("مرحبا", self.voices.get(None)):
+                break
+        except Exception as exc:
+            self.tts_error = EngineUnavailable(engine_id, str(exc), hint_for(exc))
+            log.error("TTS switch to %s failed: %s", engine_id, exc)
+            raise
+        log.info("TTS engine switched to %s", engine_id)
+
     async def shutdown(self) -> None:
         for engine in (self.stt, self.tts, *self._tts_alternates):
             if engine is not None:

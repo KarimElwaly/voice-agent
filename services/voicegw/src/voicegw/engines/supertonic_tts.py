@@ -62,7 +62,7 @@ class SupertonicTts:
         self._styles.clear()
 
     def supports(self, voice: Voice) -> bool:
-        return voice.id.startswith(VOICE_PREFIX) and not voice.is_clone
+        return (voice.id.startswith(VOICE_PREFIX) or voice.id == "default") and not voice.is_clone
 
     def _style(self, name: str):
         if name not in self._styles:
