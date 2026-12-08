@@ -60,6 +60,9 @@ gpu = [
     "bitsandbytes>=0.45; platform_system != 'Darwin'",
 ]
 
+# Optional larger TTS (Apache-2.0). Install on top of the gpu extra; needs ~8 GB VRAM.
+voxcpm = ["voxcpm"]
+
 mcp = ["mcp>=1.2"]
 
 dev = [

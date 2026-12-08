@@ -61,6 +61,12 @@ def _tiny_voca(_res: ProfileResolution) -> Any:
     return tiny_voca_tts.build_cpu()
 
 
+def _voxcpm(res: ProfileResolution) -> Any:
+    from . import voxcpm_tts
+
+    return voxcpm_tts.build_gpu(res.device)
+
+
 def _omnivoice_gguf(res: ProfileResolution) -> Any:
     from . import omnivoice_gguf
 
@@ -95,6 +101,7 @@ TTS_ENGINES: dict[str, Callable[[ProfileResolution], Any]] = {
     "omnivoice-gguf": _omnivoice_gguf,
     "piper": _piper,
     "tiny-voca": _tiny_voca,
+    "voxcpm2": _voxcpm,
     "commercial-tts": _commercial_tts,
 }
 
