@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory = $true)][string]$HfToken,
+    [string]$HfToken,
     [string]$AsrEngine = "cohere-asr",
     [string]$TtsEngine = "voxcpm2",
     [string]$Voice = "female_msa",
@@ -12,7 +12,35 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot\..
 
-if (-not (Test-Path .venv)) { py -3.11 -m venv .venv }
+if (-not $HfToken) {
+    # Fall back to the repo-root .env (git-ignored), then the HF_TOKEN env var.
+    $envFile = Join-Path $PSScriptRoot "..\..\..\.env"
+    if (Test-Path $envFile) {
+        $line = Get-Content $envFile | Where-Object { $_ -match '^\s*HF_TOKEN\s*=' } | Select-Object -First 1
+        if ($line) { $HfToken = ($line -split '=', 2)[1].Trim().Trim('"').Trim("'") }
+    }
+    if (-not $HfToken) { $HfToken = $env:HF_TOKEN }
+    if (-not $HfToken) { throw "No token: pass -HfToken, or put HF_TOKEN=... in the repo-root .env" }
+}
+
+function Get-Py311 {
+    $p = & py -3.11 -c "import sys; print(sys.executable)" 2>$null
+    if ($LASTEXITCODE -eq 0 -and $p) { return $p }
+    $candidate = "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe"
+    if (Test-Path $candidate) { return $candidate }
+    return $null
+}
+
+$py = Get-Py311
+if (-not $py) {
+    Write-Host "Python 3.11 not found; installing via winget..."
+    winget install -e --id Python.Python.3.11 --scope user --accept-package-agreements --accept-source-agreements
+    $py = Get-Py311
+    if (-not $py) { throw "Python 3.11 install failed. Install it manually from python.org and re-run." }
+}
+
+if (-not (Test-Path .venv)) { & $py -m venv .venv }
+if (-not (Test-Path .\.venv\Scripts\Activate.ps1)) { throw "venv creation failed" }
 & .\.venv\Scripts\Activate.ps1
 
 python -m pip install --upgrade pip
