@@ -49,6 +49,8 @@ class CohereAsr2:
     def load(self) -> None:
         if self._model is not None:
             return
+        # Hub kernels (Liger etc.) need triton, which has no Windows build.
+        os.environ.setdefault("USE_HUB_KERNELS", "NO")
         import torch
         from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
