@@ -5,24 +5,28 @@
       "id": "st_f1",
       "label": "Supertonic female 1",
       "language": "ar",
+      "description": "female, young adult",
       "tags": ["supertonic", "ar", "female"]
     },
     {
       "id": "st_f2",
       "label": "Supertonic female 2",
       "language": "ar",
+      "description": "female, young adult",
       "tags": ["supertonic", "ar", "female"]
     },
     {
       "id": "st_m1",
       "label": "Supertonic male 1",
       "language": "ar",
+      "description": "male, young adult",
       "tags": ["supertonic", "ar", "male"]
     },
     {
       "id": "st_m2",
       "label": "Supertonic male 2",
       "language": "ar",
+      "description": "male, young adult",
       "tags": ["supertonic", "ar", "male"]
     },
     {

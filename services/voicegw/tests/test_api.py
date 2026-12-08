@@ -192,6 +192,14 @@ def test_voices_endpoint_lists_builtin(client):
     assert "default" in ids
 
 
+def test_voices_report_playable_and_picker_page(client):
+    voices = client.get("/v1/voices").json()["data"]
+    assert all(isinstance(v["playable"], bool) for v in voices)
+    page = client.get("/voices")
+    assert page.status_code == 200
+    assert "/v1/audio/speech" in page.text
+
+
 # --- transcription ---------------------------------------------------------
 
 

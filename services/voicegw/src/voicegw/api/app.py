@@ -14,7 +14,7 @@ import numpy as np
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, WebSocket
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from ..common.audio import (
@@ -35,6 +35,7 @@ from ..common.protocols import MAX_SYNTHESIS_CHARS, SAMPLE_RATE_OUT, Transcript
 from ..core import VoiceCore, get_core
 from ..engines.prosody import describe_voice
 from ..realtime.session import RealtimeSession
+from . import voice_picker as voice_picker_page
 
 log = logging.getLogger(__name__)
 
@@ -161,6 +162,13 @@ async def list_models(core: VoiceCore = Depends(core_dep)) -> dict:
 
 @app.get("/v1/voices")
 async def list_voices(core: VoiceCore = Depends(core_dep)) -> dict:
+    def playable(voice) -> bool:
+        try:
+            core._engine_for(voice)
+        except ValueError:
+            return False
+        return True
+
     return {
         "object": "list",
         "data": [
@@ -170,10 +178,16 @@ async def list_voices(core: VoiceCore = Depends(core_dep)) -> dict:
                 "language": v.language,
                 "is_clone": v.is_clone,
                 "tags": v.tags,
+                "playable": playable(v),
             }
             for v in core.voices.list()
         ],
     }
+
+
+@app.get("/voices", response_class=HTMLResponse, include_in_schema=False)
+async def voice_picker() -> str:
+    return voice_picker_page.PAGE
 
 
 @app.post("/v1/voices")
