@@ -79,6 +79,12 @@ def _voxcpm(res: ProfileResolution) -> Any:
     return voxcpm_tts.build_gpu(res.device)
 
 
+def _supertonic(_res: ProfileResolution) -> Any:
+    from . import supertonic_tts
+
+    return supertonic_tts.build_cpu()
+
+
 def _omnivoice_gguf(res: ProfileResolution) -> Any:
     from . import omnivoice_gguf
 
@@ -116,6 +122,7 @@ TTS_ENGINES: dict[str, Callable[[ProfileResolution], Any]] = {
     "piper": _piper,
     "tiny-voca": _tiny_voca,
     "voxcpm2": _voxcpm,
+    "supertonic": _supertonic,
     "commercial-tts": _commercial_tts,
 }
 

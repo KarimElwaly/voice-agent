@@ -62,6 +62,7 @@ gpu = [
 
 # Optional larger TTS (Apache-2.0). Install on top of the gpu extra; needs ~8 GB VRAM.
 voxcpm = ["voxcpm"]
+supertonic = ["supertonic"]
 
 mcp = ["mcp>=1.2"]
 

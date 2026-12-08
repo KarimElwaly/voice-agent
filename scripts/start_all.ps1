@@ -60,16 +60,22 @@ try {
     Write-Warning "LLM API at $LlmBase is not reachable yet. Start LM Studio Server on :1234 with model qwen/qwen3-1.7b."
 }
 
-Write-Host "[3/5] Starting voicegw on 127.0.0.1:$VoicegwPort..." -ForegroundColor Cyan
-$voicegwProc = Start-Process -FilePath $Py `
-    -ArgumentList "-m", "voicegw.cli", "serve", "--host", "127.0.0.1", "--port", $VoicegwPort `
-    -WorkingDirectory $Root -PassThru
+$RemoteGateway = $VoicegwHealth -notmatch '^https?://(127\.0\.0\.1|localhost|\[::1\])'
+$voicegwProc = $null
+if ($RemoteGateway) {
+    Write-Host "[3/5] Using remote voicegw ($VoicegwHealth); not starting a local one." -ForegroundColor Cyan
+} else {
+    Write-Host "[3/5] Starting voicegw on 127.0.0.1:$VoicegwPort..." -ForegroundColor Cyan
+    $voicegwProc = Start-Process -FilePath $Py `
+        -ArgumentList "-m", "voicegw.cli", "serve", "--host", "127.0.0.1", "--port", $VoicegwPort `
+        -WorkingDirectory $Root -PassThru
+}
 
 $ready = $false
 $degradedMsg = $null
 for ($i = 0; $i -lt 90; $i++) {
     Start-Sleep -Seconds 2
-    if ($voicegwProc.HasExited) {
+    if ($voicegwProc -and $voicegwProc.HasExited) {
         Write-Warning "voicegw exited early (code $($voicegwProc.ExitCode)). Check the voicegw terminal output."
         break
     }
@@ -141,7 +147,7 @@ if (-not $NoBrowser) {
 Write-Host ""
 Write-Host "All services launched!" -ForegroundColor Green
 Write-Host "  Web Test UI : http://127.0.0.1:$BackendPort"
-Write-Host "  voicegw API : http://127.0.0.1:$VoicegwPort/healthz"
+Write-Host "  voicegw API : $VoicegwHealth"
 Write-Host "  LiveKit WS  : ws://127.0.0.1:7880"
 Write-Host "  PIDs        : voicegw=$($voicegwProc.Id), backend=$($backendProc.Id), agent=$($agentProc.Id)"
 Write-Host ""
