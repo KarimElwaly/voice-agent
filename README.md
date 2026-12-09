@@ -106,7 +106,7 @@ docker compose --profile tiny-voca up -d --build tiny-voca
 docker compose ps tiny-voca
 ```
 
-Wait until `tiny-voca` is healthy. In your local `.env`, set:
+Wait until `tiny-voca` is healthy. For a local gateway, set in `.env`:
 
 ```dotenv
 VOICEGW_TTS_ENGINE=tiny-voca
@@ -129,6 +129,64 @@ long English-only text. Its model/code are Apache-2.0, but its required
 eSpeak fork is GPL-3.0; review both licenses before distribution.
 The sidecar returns each synthesis request as a complete PCM buffer, so its
 time to first audio is not the same as true streaming synthesis.
+
+If `voicegw` runs on a separate VM, set `VOICEGW_TINY_VOCA_URL` in the VM's
+gateway environment to the laptop's reachable address (for example,
+`http://192.168.30.13:8002`). Bind the sidecar only to the required network
+interface and restrict inbound port 8002 to the VM in the firewall. On the
+laptop, set `VOICEGW_TTS_ENGINE=tiny-voca` and `VOICEGW_TTS_VOICE=arzcs_female`
+in `.env`; restart the VM gateway with the sidecar URL and Tiny Voca engine,
+then restart the laptop agent worker.
+
+---
+
+## Optional: Remote GPU VM for Speech (ASR + TTS)
+
+Run `voicegw` on a separate Windows GPU machine and keep the backend, agent worker, LiveKit and Redis on the laptop.
+
+**On the VM** (from `services\voicegw`; `scripts\setup_vm.ps1` installs Python 3.11 and the venv and reads `HF_TOKEN` from the repo `.env`):
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+$env:VOICEGW_ASR_ENGINE="cohere-asr-2"; $env:VOICEGW_TTS_ENGINE="supertonic"; $env:VOICEGW_TTS_VOICE="st_m2"; $env:VOICEGW_DEFAULT_LANGUAGE="ar"
+voicegw serve --host 0.0.0.0 --port 8000
+```
+
+For an existing VM venv, after pulling these changes, install the CUDA-enabled ONNX Runtime through the GPU extra (this replaces the CPU-only package):
+
+```powershell
+pip uninstall -y onnxruntime
+pip install -e ".[gpu,voxcpm,supertonic]" --extra-index-url https://download.pytorch.org/whl/cu124
+```
+
+In the gateway log, confirm Supertonic reports `cuda:0` and `CUDAExecutionProvider`. GPU profile startup now fails clearly if that provider is unavailable instead of silently running Supertonic on CPU.
+
+The gateway has **no authentication**; only expose it on a trusted network.
+
+**On the laptop**, point `.env` at the VM (`VOICEGW_HEALTH_URL`, STT/TTS base URLs) and set `VOICEGW_TTS_VOICE` to a voice the VM's active TTS engine supports (otherwise `/v1/audio/speech` returns 400 and the agent stays silent). `scripts\start_all.ps1` skips the local gateway when `VOICEGW_HEALTH_URL` is remote.
+
+### Engines
+| Kind | Engine id | Notes |
+|---|---|---|
+| STT | `cohere-asr` | Cohere Transcribe Arabic (default GPU) |
+| STT | `cohere-asr-2`, `cohere-asr-2-nano` | Cohere Transcribe 2 (needs transformers main; hub kernels are disabled automatically because Windows has no `triton`) |
+| TTS | `omnivoice` | Description voices (`female_msa`, `male_deep`, `narrator_en`) and clone voice `TEST` |
+| TTS | `voxcpm2` | Description and clone voices; slower for clones |
+| TTS | `supertonic` | ONNX Runtime CUDA in the GPU profile (requires `onnxruntime-gpu`); CPU in the CPU profile. Fixed presets `st_f1`–`st_f5`, `st_m1`–`st_m5` (and `default`) |
+| TTS | `tiny-voca` | Egyptian, `arzcs_*` voices, needs sidecar |
+
+### Voice picker & runtime TTS switching
+Open `http://<gateway>:8000/voices` to audition voices, play all, and switch the active TTS engine without restarting (`GET /v1/tts/engines`, `POST /v1/tts/engine`). A first switch to an engine not in the HF cache downloads its weights.
+
+---
+
+## Egyptian Arabic Replies
+
+The system prompt in `agent/prompts.py` instructs the LLM to answer all Arabic in spoken Egyptian colloquial (عامية مصرية), not MSA, while keeping technical terms in English. Small LLMs may still drift to MSA; use a larger model if needed. Set `VOICEGW_DEFAULT_LANGUAGE=ar` for better Arabic ASR accuracy than `auto`.
+
+## Diagnosing Reply Latency
+
+The agent worker logs per-call timing metrics. Look for `Turn timing` (end-of-utterance and transcription delays), `LLM timing` (total generation and time to first token), and `TTS timing` (total synthesis and time to first audio). These values identify which stage is taking time; TTS may begin while the LLM is still generating, so do not simply add the LLM and TTS totals to estimate when speech starts.
 
 ---
 

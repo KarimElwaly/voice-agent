@@ -23,9 +23,11 @@ from livekit.agents import (
     ConversationItemAddedEvent,
     JobContext,
     JobProcess,
+    MetricsCollectedEvent,
     UserInputTranscribedEvent,
     cli,
 )
+from livekit.agents.metrics import EOUMetrics, LLMMetrics, TTSMetrics
 
 from agent.config import get_app_settings
 from agent.prompts import GREETING_INSTRUCTION
@@ -87,6 +89,42 @@ def _extract_caller(room: rtc.Room) -> tuple[bool, str, str]:
     return False, "unknown-caller", ""
 
 
+def _log_latency_metrics(call_id: str, event: MetricsCollectedEvent) -> None:
+    metrics = event.metrics
+    if isinstance(metrics, LLMMetrics):
+        log.info(
+            "[%s] LLM timing: total=%.0fms first_token=%.0fms tokens=%d speed=%.1f tokens/s "
+            "speech_id=%s",
+            call_id,
+            metrics.duration * 1000,
+            metrics.ttft * 1000,
+            metrics.completion_tokens,
+            metrics.tokens_per_second,
+            metrics.speech_id or "-",
+        )
+    elif isinstance(metrics, TTSMetrics):
+        log.info(
+            "[%s] TTS timing: total=%.0fms first_audio=%.0fms audio=%.0fms chars=%d "
+            "speech_id=%s",
+            call_id,
+            metrics.duration * 1000,
+            metrics.ttfb * 1000,
+            metrics.audio_duration * 1000,
+            metrics.characters_count,
+            metrics.speech_id or "-",
+        )
+    elif isinstance(metrics, EOUMetrics):
+        log.info(
+            "[%s] Turn timing: end_of_utterance=%.0fms transcription=%.0fms "
+            "turn_callback=%.0fms speech_id=%s",
+            call_id,
+            metrics.end_of_utterance_delay * 1000,
+            metrics.transcription_delay * 1000,
+            metrics.on_user_turn_completed_delay * 1000,
+            metrics.speech_id or "-",
+        )
+
+
 @server.rtc_session(agent_name=_settings.agent_name)
 async def entrypoint(ctx: JobContext) -> None:
     settings = get_app_settings()
@@ -133,8 +171,8 @@ async def entrypoint(ctx: JobContext) -> None:
         llm=llm,
         tts=tts,
         allow_interruptions=True,
-        min_endpointing_delay=0.8,
-        max_endpointing_delay=4.5,
+        min_endpointing_delay=0.6,
+        max_endpointing_delay=2,
     )
 
     @session.on("user_input_transcribed")
@@ -151,6 +189,10 @@ async def entrypoint(ctx: JobContext) -> None:
         text = getattr(item, "text_content", "") or ""
         if role == "assistant" and text.strip():
             asyncio.create_task(state.record_transcript("agent", text))
+
+    @session.on("metrics_collected")
+    def _on_metrics_collected(event: MetricsCollectedEvent) -> None:
+        _log_latency_metrics(call_id, event)
 
     try:
         await session.start(agent=agent, room=ctx.room)

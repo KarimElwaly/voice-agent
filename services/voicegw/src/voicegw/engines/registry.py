@@ -79,9 +79,11 @@ def _voxcpm(res: ProfileResolution) -> Any:
     return voxcpm_tts.build_gpu(res.device)
 
 
-def _supertonic(_res: ProfileResolution) -> Any:
+def _supertonic(res: ProfileResolution) -> Any:
     from . import supertonic_tts
 
+    if res.profile is Profile.GPU:
+        return supertonic_tts.build_gpu(res.device)
     return supertonic_tts.build_cpu()
 
 

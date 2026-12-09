@@ -1,7 +1,8 @@
 """Supertonic 3 TTS (ONNX, ~99M params, 31 languages incl. Arabic, OpenRAIL-M).
 
 Fixed preset voices (F1-F5, M1-M5), so the voice does not drift between
-sentences. Runs fast on CPU; ``pip install supertonic``.
+sentences. Uses CUDA in the GPU profile when ONNX Runtime's CUDA provider is
+installed, and CPU in the CPU profile.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Iterator
+from typing import Protocol
 
 import numpy as np
 
@@ -23,6 +25,27 @@ DEFAULT_STYLE = "F1"
 TOTAL_STEPS = 8
 
 
+class _SupertonicLoader(Protocol):
+    DEFAULT_ONNX_PROVIDERS: list[str]
+
+
+def configure_onnx_providers(
+    use_gpu: bool, available_providers: list[str], loader: _SupertonicLoader
+) -> list[str]:
+    if use_gpu:
+        if "CUDAExecutionProvider" not in available_providers:
+            raise RuntimeError(
+                "Supertonic GPU was requested, but ONNX Runtime has no "
+                "CUDAExecutionProvider. Install onnxruntime-gpu[cuda,cudnn] "
+                "in the voicegw environment and verify the CUDA/cuDNN runtime."
+            )
+        providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+    else:
+        providers = ["CPUExecutionProvider"]
+    loader.DEFAULT_ONNX_PROVIDERS = providers
+    return providers
+
+
 def style_name(voice: Voice) -> str:
     if voice.id.startswith(VOICE_PREFIX):
         return voice.id[len(VOICE_PREFIX) :].upper()
@@ -34,32 +57,66 @@ def language_code(voice: Voice) -> str:
 
 
 class SupertonicTts:
-    def __init__(self) -> None:
+    def __init__(self, device: str = "cpu") -> None:
+        self.device = device
+        self.use_gpu = device.startswith("cuda")
         self._tts = None
         self._styles: dict[str, object] = {}
         self.info = EngineInfo(
             engine_id="supertonic",
             model_id=MODEL_ID,
-            device="cpu",
+            device=device,
             dtype="onnx",
             rtf_estimate=0.1,
             realtime_capable=True,
-            notes="Fixed preset voices, 31 languages, runs on CPU. OpenRAIL-M license.",
-            allocator="none",
+            notes="Fixed preset voices, 31 languages, ONNX Runtime CUDA/CPU. OpenRAIL-M license.",
+            allocator="onnxruntime" if self.use_gpu else "none",
         )
 
     def load(self) -> None:
         if self._tts is not None:
             return
+        import onnxruntime as ort
+        import supertonic.loader as supertonic_loader
+
+        providers = configure_onnx_providers(
+            self.use_gpu, ort.get_available_providers(), supertonic_loader
+        )
         from supertonic import TTS
 
         t0 = time.perf_counter()
         self._tts = TTS(auto_download=True)
-        log.info("Loaded %s in %.1fs", MODEL_ID, time.perf_counter() - t0)
+        sessions = (
+            self._tts.model.dp_ort,
+            self._tts.model.text_enc_ort,
+            self._tts.model.vector_est_ort,
+            self._tts.model.vocoder_ort,
+        )
+        active_providers = sorted(
+            {provider for session in sessions for provider in session.get_providers()}
+        )
+        if self.use_gpu and "CUDAExecutionProvider" not in active_providers:
+            self._tts = None
+            raise RuntimeError(
+                "Supertonic loaded without CUDAExecutionProvider; refusing CPU fallback "
+                "because the GPU profile was requested."
+            )
+        log.info(
+            "Loaded %s with ONNX providers %s in %.1fs",
+            MODEL_ID,
+            active_providers or providers,
+            time.perf_counter() - t0,
+        )
 
     def unload(self) -> None:
         self._tts = None
         self._styles.clear()
+
+    def offload(self) -> None:
+        self.unload()
+
+    def onload(self) -> None:
+        self.load()
 
     def supports(self, voice: Voice) -> bool:
         return (voice.id.startswith(VOICE_PREFIX) or voice.id == "default") and not voice.is_clone
@@ -108,3 +165,7 @@ class SupertonicTts:
 
 def build_cpu() -> SupertonicTts:
     return SupertonicTts()
+
+
+def build_gpu(device: str = "cuda:0") -> SupertonicTts:
+    return SupertonicTts(device=device)

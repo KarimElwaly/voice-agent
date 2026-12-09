@@ -18,7 +18,6 @@ dependencies = [
     "httpx>=0.27",
     "typer>=0.12",
     "rich>=13.9",
-    "onnxruntime>=1.19",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +26,7 @@ dependencies = [
 #   uv pip install -e ".[cpu]" --extra-index-url https://download.pytorch.org/whl/cpu
 # ---------------------------------------------------------------------------
 cpu = [
+    "onnxruntime>=1.19",
     "torch>=2.4",
     # torchaudio is an omnivoice dependency and is ABI-locked to torch: a
     # mismatched pair fails at import (WinError 127 / undefined symbol).
@@ -46,6 +46,7 @@ cpu = [
 #   uv pip install -e ".[gpu]" --extra-index-url https://download.pytorch.org/whl/cu124
 # ---------------------------------------------------------------------------
 gpu = [
+    "onnxruntime-gpu[cuda,cudnn]>=1.27",
     "torch>=2.4",
     "torchaudio",
     "transformers>=5.4.0",

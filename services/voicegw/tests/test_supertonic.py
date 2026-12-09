@@ -4,7 +4,10 @@ import pytest
 from voicegw.common.config import Profile, ProfileResolution, Settings
 from voicegw.common.protocols import Voice
 from voicegw.engines import registry
-from voicegw.engines.supertonic_tts import SupertonicTts
+from voicegw.engines.supertonic_tts import (
+    SupertonicTts,
+    configure_onnx_providers,
+)
 
 
 class FakeTts:
@@ -23,10 +26,37 @@ class FakeTts:
 
 def test_registered_on_cpu():
     engine = registry.build_tts(
-        ProfileResolution(Profile.GPU, "test", "cuda:0"), Settings(tts_engine="supertonic")
+        ProfileResolution(Profile.CPU, "test", "cpu"), Settings(tts_engine="supertonic")
     )
     assert engine.info.device == "cpu"
     assert engine.info.allocator == "none"
+
+
+def test_registered_on_gpu():
+    engine = registry.build_tts(
+        ProfileResolution(Profile.GPU, "test", "cuda:0"), Settings(tts_engine="supertonic")
+    )
+    assert engine.info.device == "cuda:0"
+    assert engine.info.allocator == "onnxruntime"
+
+
+def test_gpu_provider_is_required_when_gpu_requested():
+    class Loader:
+        DEFAULT_ONNX_PROVIDERS = ["CPUExecutionProvider"]
+
+    with pytest.raises(RuntimeError, match="no CUDAExecutionProvider"):
+        configure_onnx_providers(True, ["CPUExecutionProvider"], Loader)
+
+
+def test_gpu_provider_is_configured_with_cpu_fallback():
+    class Loader:
+        DEFAULT_ONNX_PROVIDERS = ["CPUExecutionProvider"]
+
+    providers = configure_onnx_providers(
+        True, ["CUDAExecutionProvider", "CPUExecutionProvider"], Loader
+    )
+    assert providers == ["CUDAExecutionProvider", "CPUExecutionProvider"]
+    assert providers == Loader.DEFAULT_ONNX_PROVIDERS
 
 
 def test_voice_mapping_and_resample():

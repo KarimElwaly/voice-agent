@@ -44,7 +44,9 @@ if (-not (Test-Path .\.venv\Scripts\Activate.ps1)) { throw "venv creation failed
 & .\.venv\Scripts\Activate.ps1
 
 python -m pip install --upgrade pip
-pip install -e ".[gpu,voxcpm]" --extra-index-url https://download.pytorch.org/whl/cu124
+# Remove the CPU ONNX Runtime package before installing its GPU build.
+pip uninstall -y onnxruntime
+pip install -e ".[gpu,voxcpm,supertonic]" --extra-index-url https://download.pytorch.org/whl/cu124
 # Needed for Cohere Transcribe 2 / Nano; also provides CohereAsr for the Arabic model.
 pip install "transformers[torch,audio] @ git+https://github.com/huggingface/transformers"
 

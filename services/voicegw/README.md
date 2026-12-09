@@ -26,6 +26,12 @@ pip install -e ".[gpu,dev,mcp]" --extra-index-url https://download.pytorch.org/w
 pip install -e ".[cpu,dev,mcp]" --extra-index-url https://download.pytorch.org/whl/cpu
 ```
 
+For Supertonic, add the `supertonic` extra. The GPU extra installs ONNX Runtime's CUDA 13 provider; this requires a CUDA 13-compatible NVIDIA runtime. Confirm `CUDAExecutionProvider` is listed by `onnxruntime.get_available_providers()` before selecting Supertonic in the GPU profile.
+
+```powershell
+pip install -e ".[gpu,supertonic]" --extra-index-url https://download.pytorch.org/whl/cu124
+```
+
 The Cohere ASR repo is **gated**: accept its terms on the model page with your
 Hugging Face account, then copy `.env.example` to `.env` and set `HF_TOKEN`.
 It is needed only for the first download.
